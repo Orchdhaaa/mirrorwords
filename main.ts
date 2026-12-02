@@ -40,9 +40,11 @@ const caps: DossierCaps = {
 try {
   const dossier = buildDossier(out, caps);
   writeFileSync(join(out, 'dossier.json'), dossier);
-  // Self-check: the dossier must be byte-stable — rebuild it and compare, so
-  // a nondeterministic library can never ship a dossier the gate rejects.
-  if (buildDossier(out, caps) !== dossier) {
+  // Self-check: the dossier must be byte-stable — rebuild it and compare
+  // bytes (buildDossier returns a Uint8Array, so compare contents, not
+  // identity), so a nondeterministic library can never ship a dossier the
+  // gate rejects.
+  if (!Buffer.from(buildDossier(out, caps)).equals(Buffer.from(dossier))) {
     console.error('main.ts: dossier.json is not byte-stable across builds');
     process.exitCode = 1;
   }
